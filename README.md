@@ -1,6 +1,6 @@
 <!-- Kapak görselini bu satırın yerine ekleyebilirsin. -->
 
-![hippo](https://i.imgur.com/tQpc3do.png)
+![hippo](https://i.imgur.com/nfVgRGh.png)
 <h1 align="center">Block Survivors</h1>
 
 <p align="center">
