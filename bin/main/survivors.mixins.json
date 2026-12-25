@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "dev.survivors.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["ArenaMixin", "LootMixin", "HungerMixin", "DrownedMixin", "DrownedWaterGoalMixin"],
+  "client": ["TitleMixin", "AttackMixin", "DropMixin", "CameraMixin", "ArmedMixin", "StrideMixin", "ZoomMixin", "MobMotionMixin", "MobStrideMixin", "ZombieMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
