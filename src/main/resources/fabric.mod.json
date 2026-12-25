@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "survivors",
+  "version": "0.8.0-beta.2",
+  "name": "Block Survivors",
+  "description": "Kiraz Köyü’nde dalgaları atlat, ekipmanını geliştir ve bosslarla savaş.",
+  "suggests": { "iris": "*", "sodium": "*" },
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.survivors.Survivors"],
+    "client": ["dev.survivors.client.SurvivorsClient"]
+  },
+  "mixins": ["survivors.mixins.json"],
+  "depends": { "fabricloader": ">=0.18.0", "minecraft": "1.21.11", "fabric-api": "*", "java": ">=21" }
+}
