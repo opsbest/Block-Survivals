@@ -1,10 +1,7 @@
 <!-- Kapak görselini bu satırın yerine ekleyebilirsin. -->
 
-<h1 align="center">Block Survivors · Kiraz Köyü</h1>
-
-<p align="center">
-  Tahta bir kılıçla başla. Her dalgada güçlen. Köyü ne kadar süre savunabilirsin?
-</p>
+![hippo](https://i.imgur.com/tQpc3do.png)
+<h1 align="center">Block Survivors</h1>
 
 <p align="center">
   <img alt="Minecraft Java 1.21.11" src="https://img.shields.io/badge/Minecraft-1.21.11-538D49?style=flat-square">
