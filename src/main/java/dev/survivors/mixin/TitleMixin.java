@@ -1,5 +1,7 @@
 package dev.survivors.mixin;
 
+import static dev.survivors.ModLanguage.tr;
+
 import dev.survivors.client.CourtyardMenu;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -17,7 +19,7 @@ public abstract class TitleMixin extends Screen {
     @Inject(method="init",at=@At("TAIL"))
     private void survivors$menu(CallbackInfo ci) {
         if (minecraft.isDemo()) return;
-        addRenderableWidget(Button.builder(Component.literal("§6§lKİRAZ KÖYÜ  §f·  Block Survivors"),
+        addRenderableWidget(Button.builder(Component.literal(tr("§6§lKİRAZ KÖYÜ  §f·  Block Survivors","§6§lCHERRY VILLAGE  §f·  Block Survivors")),
                 b->minecraft.setScreen(new CourtyardMenu(this)))
                 .bounds(width/2-100,height/4+24,200,20).build());
     }

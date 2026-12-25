@@ -1,5 +1,7 @@
 package dev.survivors.client;
 
+import static dev.survivors.ModLanguage.tr;
+
 import dev.survivors.Net;
 import dev.survivors.ArrowKind;
 import net.minecraft.client.KeyMapping;
@@ -126,8 +128,8 @@ public class SurvivorsClient implements ClientModInitializer {
             view = (view+1)%DISTANCES.length;
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             mc.player.setXRot(PITCHES[view]);
-            String label = switch(view) {case 1 -> "Yakın"; case 2 -> "Yüksek"; default -> "Takip";};
-            mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal("Kamera · "+label),true);
+            String label = switch(view) {case 1 -> tr("Yakın","Close"); case 2 -> tr("Yüksek","High"); default -> tr("Takip","Follow");};
+            mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal(tr("Kamera · ","Camera · ")+label),true);
         }
         int halo = level(Upgrade.HALO);
         if (halo==0 || mc.isPaused() || mc.player==null || mc.level==null || air) return;
@@ -193,13 +195,13 @@ public class SurvivorsClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        rollKey=bind("Takla",org.lwjgl.glfw.GLFW.GLFW_KEY_C);
-        cycleKey=bind("Ok değiştir",org.lwjgl.glfw.GLFW.GLFW_KEY_B);
-        menuKey=bind("Kiraz Köyü",org.lwjgl.glfw.GLFW.GLFW_KEY_M);
+        rollKey=bind("key.survivors.roll",org.lwjgl.glfw.GLFW.GLFW_KEY_C);
+        cycleKey=bind("key.survivors.arrow",org.lwjgl.glfw.GLFW.GLFW_KEY_B);
+        menuKey=bind("key.survivors.menu",org.lwjgl.glfw.GLFW.GLFW_KEY_M);
         claimKey=net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.registerKeyBinding(
-                new net.minecraft.client.KeyMapping("Geliştirme aç",org.lwjgl.glfw.GLFW.GLFW_KEY_Y,net.minecraft.client.KeyMapping.Category.GAMEPLAY));
+                new net.minecraft.client.KeyMapping("key.survivors.reward",org.lwjgl.glfw.GLFW.GLFW_KEY_Y,net.minecraft.client.KeyMapping.Category.GAMEPLAY));
         var camera = net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.registerKeyBinding(
-                new net.minecraft.client.KeyMapping("Kamera değiştir", org.lwjgl.glfw.GLFW.GLFW_KEY_V, net.minecraft.client.KeyMapping.Category.GAMEPLAY));
+                new net.minecraft.client.KeyMapping("key.survivors.camera", org.lwjgl.glfw.GLFW.GLFW_KEY_V, net.minecraft.client.KeyMapping.Category.GAMEPLAY));
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> update(mc,camera));
         ClientPlayNetworking.registerGlobalReceiver(Net.State.TYPE, (payload, context) -> context.client().execute(() -> {
             int[] next = payload.data();
@@ -232,7 +234,7 @@ public class SurvivorsClient implements ClientModInitializer {
             if (client.player != null) {
                 cameraYaw=client.player.getYRot();
                 client.player.setXRot(PITCHES[view]);
-                client.player.displayClientMessage(net.minecraft.network.chat.Component.literal("V · Kamera    Tekerlek · Mesafe    Shift + Tekerlek · Eşya"),true);
+                client.player.displayClientMessage(net.minecraft.network.chat.Component.literal(tr("V · Kamera    Tekerlek · Mesafe    Shift + Tekerlek · Eşya","V · Camera    Scroll · Zoom    Shift + Scroll · Item")),true);
             }
             previous = client.options.getCameraType();
             client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
@@ -298,13 +300,13 @@ public class SurvivorsClient implements ClientModInitializer {
         g.drawCenteredString(font,String.format(Locale.ROOT,"%02d:%02d",clock/60,clock%60),w/2,timerY+2,0xffffe39b);
         g.drawCenteredString(font,state[4]+" / "+state[5],w/2,timerY+12,0xffafff97);
         g.fill(w/2-30,timerY+23,w/2-30+60*state[4]/state[5],timerY+25,0xff73ff58);
-        g.drawString(font,"☠ "+state[2]+"  §aSv. "+state[3],w-64,5,0xffffffff,true);
+        g.drawString(font,"☠ "+state[2]+tr("  §aSv. ","  §aLv. ")+state[3],w-64,5,0xffffffff,true);
         int reward=state[EXTRA+6];
         if (reward>0 && mc.screen==null) {
             String prompt="["+claimKey.getTranslatedKeyMessage().getString()+"] "+switch(reward) {
-                case 3 -> "Büyü bas";
-                case 2 -> "Boss ödülü";
-                default -> "Geliştir";
+                case 3 -> tr("Büyü bas","Enchant");
+                case 2 -> tr("Boss ödülü","Boss reward");
+                default -> tr("Geliştir","Upgrade");
             };
             int size=font.width(prompt)/2+5;
             g.fill(w/2-size,timerY+26,w/2+size,timerY+39,0xdb191126);
@@ -325,8 +327,8 @@ public class SurvivorsClient implements ClientModInitializer {
         var font=mc.font;
         ArrowKind arrow=ArrowKind.values()[state[EXTRA+13]];
         int y=h-73;
-        String label=level(Upgrade.BLAST)==0?"Normal ok":cycleKey.getTranslatedKeyMessage().getString()+" · "+arrow.title;
-        String bow="Sağ tık"+" · "+(drawing()?"Bırak":state[EXTRA+12]>0?"Bekle":"Yayı ger");
+        String label=level(Upgrade.BLAST)==0?tr("Normal ok","Normal arrow"):cycleKey.getTranslatedKeyMessage().getString()+" · "+tr(arrow.title,arrow==ArrowKind.BLAST?"Explosive":"Normal");
+        String bow=tr("Sağ tık","Right click")+" · "+(drawing()?tr("Bırak","Release"):state[EXTRA+12]>0?tr("Bekle","Wait"):tr("Yayı ger","Draw bow"));
         int x=w-28-Math.max(font.width(label),font.width(bow));
         g.fill(x,y,w-4,y+32,0xc10b0e19);
         g.renderItem(new ItemStack(arrow.icon),x+2,y+2);
@@ -335,12 +337,12 @@ public class SurvivorsClient implements ClientModInitializer {
         int total=arrow==ArrowKind.STANDARD?7:12;
         g.fill(x,y+30,w-4-(w-4-x)*Math.min(total,state[EXTRA+12])/total,y+32,arrow.color);
         int roll=state[EXTRA+9];
-        String caption=rollKey.getTranslatedKeyMessage().getString()+" · "+(roll==0?"Takla":String.format(Locale.ROOT,"%.1fs",roll*.05));
+        String caption=rollKey.getTranslatedKeyMessage().getString()+" · "+(roll==0?tr("Takla","Roll"):String.format(Locale.ROOT,"%.1fs",roll*.05));
         g.drawString(font,caption,w-6-font.width(caption),y+36,roll==0?0xff80ffcc:0xffbbb5bb,true);
         if (drawing()) {
             int cx=w/2,cy=h/2-21;
             float t=charge();
-            if (arrow==ArrowKind.BLAST) g.drawCenteredString(font,t>=.5f?"Patlayıcı hazır":"Yarıya kadar ger",cx,cy-13,t>=.5f?arrow.color:0xfffff1e1);
+            if (arrow==ArrowKind.BLAST) g.drawCenteredString(font,t>=.5f?tr("Patlayıcı hazır","Blast ready"):tr("Yarıya kadar ger","Draw halfway"),cx,cy-13,t>=.5f?arrow.color:0xfffff1e1);
             g.fill(cx-24,cy+9,cx+24,cy+14,0xdc0a0d15);
             g.fill(cx-23,cy+10,cx-23+(int)(46*t),cy+13,t==1?0xffffdc69:arrow.color);
             int offset=3+(int)((1-t)*7);

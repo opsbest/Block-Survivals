@@ -75,16 +75,16 @@ public class Survivors implements ModInitializer {
             for (Game game : List.copyOf(GAMES.values())) {
                 ServerPlayer p = server.getPlayerList().getPlayer(game.owner());
                 if (p==null || !GAMES.containsKey(game.owner())) continue;
+                if (!p.isDeadOrDying()) game.tick(p);
                 if (p.isDeadOrDying()) end(game.owner(), p);
-                else game.tick(p);
             }
         });
         ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->Arena.rejectExtraPlayer(handler.player));
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> server.execute(() -> {
             if (Arena.member(handler.player)) { Arena.close(handler.player); return; }
             Game game=GAMES.remove(handler.player.getUUID());
             if (game!=null) game.stop(handler.player,false);
-        });
+        }));
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> { GAMES.clear(); Arena.reset(); });
     }
 

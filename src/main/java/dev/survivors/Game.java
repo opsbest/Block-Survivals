@@ -1,5 +1,7 @@
 package dev.survivors;
 
+import static dev.survivors.ModLanguage.tr;
+
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -113,7 +115,7 @@ public class Game {
     private final int[] levels = new int[Upgrade.values().length];
     private final List<Mob> mobs = new ArrayList<>();
     private final Random random = new Random();
-    private final ServerBossEvent bossBar = new ServerBossEvent(Component.literal("Şampiyon"),
+    private final ServerBossEvent bossBar = new ServerBossEvent(Component.literal(tr("Şampiyon","Champion")),
             BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
     private Mob boss;
     private List<Upgrade> offer;
@@ -404,7 +406,7 @@ public class Game {
                     trophies++;
                     deferred=false;
                     sound(p,SoundEvents.BEACON_ACTIVATE,1.35f);
-                    p.displayClientMessage(Component.literal("§6Zafer!  §f+2 yenileme ve ödül kartı"),true);
+                    p.displayClientMessage(Component.literal(tr("§6Zafer!  §f+2 yenileme ve ödül kartı","§6Victory!  §f+2 rerolls and a reward card")),true);
                 }
                 ((ServerLevel) m.level()).sendParticles(ParticleTypes.POOF, m.getX(), m.getY() + 1, m.getZ(), 12, 0.3, 0.4, 0.3, 0.05);
             }
@@ -709,7 +711,7 @@ public class Game {
             levels[u.ordinal()]++;
             if (enchanting) {
                 enchanted |= forge.glintMask();
-                p.displayClientMessage(Component.literal("§d"+forge.name(lv(forge))+" · "+u.title),true);
+                p.displayClientMessage(Component.literal("§d"+forge.name(lv(forge))+" · "+u.name(lv(u))),true);
                 sound(p,SoundEvents.ARMOR_EQUIP_NETHERITE.value(),1.2f);
                 p.level().sendParticles(ParticleTypes.ENCHANT,p.getX(),p.getY()+1,p.getZ(),60,1,1,1,.4);
                 forge=null;
@@ -717,7 +719,7 @@ public class Game {
             if (u.netherite(lv(u))) forge=u;
             if (u==Upgrade.BLAST && lv(u)==1) {
                 arrow=ArrowKind.BLAST;
-                p.displayClientMessage(Component.literal("§6Patlayıcı ok açıldı · Sağ tıkla yarıya ger, B ile değiştir"),true);
+                p.displayClientMessage(Component.literal(tr("§6Patlayıcı ok açıldı · Sağ tıkla yarıya ger, B ile değiştir","§6Explosive Arrow · Draw halfway with right click. B to switch.")),true);
             }
             sound(p,u.gear()?SoundEvents.ANVIL_USE:SoundEvents.ENCHANTMENT_TABLE_USE,1.15f);
             if (u.gear()) {
@@ -733,7 +735,7 @@ public class Game {
                 modify(p,Attributes.ARMOR,"armor",armor,AttributeModifier.Operation.ADD_VALUE);
                 modify(p,Attributes.ARMOR_TOUGHNESS,"toughness",setRank+toughness,AttributeModifier.Operation.ADD_VALUE);
                 p.displayClientMessage(Component.literal("§b"+u.name(lv(u))+"  §f"+pieces+"/4"+
-                        (setRank>0 ? "  §aSet "+setRank+" · Direnç ve iyileşme" : "")),true);
+                        (setRank>0 ? "  §aSet "+setRank+tr(" · Direnç ve iyileşme"," · Resistance and healing") : "")),true);
             }
             if (u==Upgrade.BOOTS || u==Upgrade.BLINK) modify(p, Attributes.MOVEMENT_SPEED, "speed", 0.1*lv(Upgrade.BOOTS)+.12*lv(Upgrade.BLINK), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
             if (u == Upgrade.HEART) { modify(p, Attributes.MAX_HEALTH, "health", 4 * lv(u), AttributeModifier.Operation.ADD_VALUE); p.heal(4); }
@@ -798,6 +800,6 @@ public class Game {
         p.getFoodData().setSaturation(initialSaturation);
         if (!notify) return;
         sync(p, false);
-        p.sendSystemMessage(Component.literal("Oyun bitti! Süre: " + ticks / 20 + " sn, leş: " + kills + ", seviye: " + level));
+        p.sendSystemMessage(Component.literal(tr("Tur bitti · %d sn · %d leş · Seviye %d","Run over · %ds · %d kills · Level %d").formatted(ticks/20,kills,level)));
     }
 }

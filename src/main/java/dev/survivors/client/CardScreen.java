@@ -1,5 +1,7 @@
 package dev.survivors.client;
 
+import static dev.survivors.ModLanguage.tr;
+
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import dev.survivors.Net;
@@ -17,6 +19,7 @@ public class CardScreen extends Screen {
     private static final int[] TOP = {0xff717481,0xff13bd70,0xff285dde,0xff9725df,0xffe57817};
     private static final int[] BASE = {0xff444657,0xff087645,0xff183691,0xff561697,0xffa23517};
     private static final String[] TIER = {"NORMAL","SIRA DIŞI","NADİR","DESTANSI","EFSANEVİ"};
+    private static final String[] EN_TIER={"COMMON","UNCOMMON","RARE","EPIC","LEGENDARY"};
     private final int[] data;
     private final long opened = System.nanoTime();
     private int selected = -3;
@@ -28,7 +31,7 @@ public class CardScreen extends Screen {
     }
 
     public CardScreen(int[] data) {
-        super(Component.literal("Seviye atladın"));
+        super(Component.literal(tr("Seviye atladın","Level up")));
         this.data = data;
     }
 
@@ -114,8 +117,8 @@ public class CardScreen extends Screen {
             g.fill(x,y,x+2,y+8,0x35ffffff);
             for (int j=0; j<3; j++) g.fill(x-j,y+j,x+2+j,y+j+1,0x40ffffff);
         }
-        label(g,TIER[tier],26,6,.72f,WHITE);
-        label(g,u.max()==1?"TEK":"SV. "+level,86,6,.72f,WHITE);
+        label(g,tr(TIER[tier],EN_TIER[tier]),26,6,.72f,WHITE);
+        label(g,u.max()==1?tr("TEK","ONCE"):tr("SV. ","LV. ")+level,86,6,.72f,WHITE);
         g.pose().pushMatrix();
         g.pose().translate(W/2f,43+(float)Math.sin(time/300+i)*2);
         float zoom = hover || picked ? 3.85f : 3.4f;
@@ -124,7 +127,7 @@ public class CardScreen extends Screen {
         g.pose().popMatrix();
         label(g,"§l"+u.name(level),W/2,77,Math.min(1f,96f/font.width("§l"+u.name(level))),WHITE);
         int y = 93;
-        for (var line : font.split(Component.literal(u.text),W-10)) {
+        for (var line : font.split(Component.literal(u.description()),W-10)) {
             g.drawCenteredString(font,line,W/2,y,0xffeaf3ff);
             y+=9;
         }
@@ -133,8 +136,14 @@ public class CardScreen extends Screen {
             y = H-14-(u.stats.length-1-j)*12;
             g.fill(4,y-2,W-4,y+9,0x4404091a);
             String value = u.value(j,level-1)+" › §e"+u.value(j,level);
-            g.drawString(font,u.stats[j],6,y,WHITE,true);
-            g.drawString(font,value,W-6-font.width(value),y,WHITE,true);
+            String stat=u.stat(j);
+            float fit=Math.min(1f,(W-15f)/(font.width(stat)+font.width(value)));
+            g.pose().pushMatrix();
+            g.pose().translate(6,y);
+            g.pose().scale(fit,fit);
+            g.drawString(font,stat,0,0,WHITE,true);
+            g.drawString(font,value,(int)((W-12)/fit)-font.width(value),0,WHITE,true);
+            g.pose().popMatrix();
         }
         g.pose().popMatrix();
     }
@@ -154,11 +163,11 @@ public class CardScreen extends Screen {
         g.pose().pushMatrix();
         g.pose().translate(width/2f,height/2f);
         g.pose().scale(scale(),scale());
-        label(g,mode()>1 ? "§d§lBÜYÜ BAS" : mode()==1 ? "§6§lBOSS ÖDÜLÜ" : "§lLEVEL UP!  §6"+data[0],0,-159,2.1f,WHITE);
-        label(g,mode()>1 ? Upgrade.values()[mode()-2].name(Upgrade.values()[mode()-2].max()) : "BİR GELİŞTİRME SEÇ",0,-132,.87f,WHITE);
+        label(g,mode()>1 ? tr("§d§lBÜYÜ BAS","§d§lENCHANT") : mode()==1 ? tr("§6§lBOSS ÖDÜLÜ","§6§lBOSS REWARD") : tr("§lSEVİYE ATLADIN!  §6","§lLEVEL UP!  §6")+data[0],0,-159,2.1f,WHITE);
+        label(g,mode()>1 ? Upgrade.values()[mode()-2].name(Upgrade.values()[mode()-2].max()) : tr("BİR GELİŞTİRME SEÇ","CHOOSE AN UPGRADE"),0,-132,.87f,WHITE);
         if (mode()<2) key(g,-45,96,""+data[1],GOLD);
-        if (mode()<2) button(g,-95,101,"R","YENİLE",hover==-2,data[1]==0);
-        button(g,mode()>1?-40:16,79,"X",mode()>1?"SONRA":"GEÇ",hover==-1,false);
+        if (mode()<2) button(g,-95,101,"R",tr("YENİLE","REROLL"),hover==-2,data[1]==0);
+        button(g,mode()>1?-40:16,79,"X",mode()>1?tr("SONRA","LATER"):tr("GEÇ","SKIP"),hover==-1,false);
         for (int i=0;i<count();i++) if (i!=selected) card(g,i,time,hover==i,exit);
         if (selected>=0) card(g,selected,time,false,exit);
         g.pose().popMatrix();

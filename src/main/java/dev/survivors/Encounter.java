@@ -1,5 +1,7 @@
 package dev.survivors;
 
+import static dev.survivors.ModLanguage.tr;
+
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
@@ -17,6 +19,9 @@ import net.minecraft.world.phys.Vec3;
 final class Encounter {
     private static final String[] NAMES = {"Hisar Yıkan", "Kızıl Cellat", "Kül Hükümdarı", "Ağ Kraliçesi", "Kara Muhafız", "Boz Boynuz", "Altın Han", "Gelgit Bekçisi"};
     private static final String[] ATTACKS = {"Hücum", "Yer sarsıntısı", "Kül yağmuru"};
+    private static final String[] EN_NAMES={"Fortress Breaker","Crimson Executioner","Lord of Ash","Web Queen","Black Sentinel","Greyhorn","Golden Khan","Tidekeeper"};
+    private static final String[] EN_ATTACKS={"Charge","Quake","Ashfall"};
+    private String bossName(){return tr(NAMES[kind],EN_NAMES[kind]);}
     private final Mob boss;
     private final ServerBossEvent bar;
     private final Runnable summon;
@@ -48,7 +53,7 @@ final class Encounter {
             boss.getAttribute(Attributes.ATTACK_DAMAGE).addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
                     Net.id("boss_weapon"),kind==1 ? -.55 : -.35,net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         boss.setGlowingTag(true);
-        boss.setCustomName(Component.literal(NAMES[kind]));
+        boss.setCustomName(Component.literal(bossName()));
         advance(player);
     }
 
@@ -78,7 +83,7 @@ final class Encounter {
         boss.setTarget(p);
         boss.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(.265+.03*phase);
         bar.setColor(phase==1?BossEvent.BossBarColor.PURPLE:phase==2?BossEvent.BossBarColor.YELLOW:BossEvent.BossBarColor.RED);
-        bar.setName(Component.literal(NAMES[kind]+"  ·  Evre "+phase+"/3"));
+        bar.setName(Component.literal(bossName()+tr("  ·  Evre ","  ·  Phase ")+phase+"/3"));
         p.displayClientMessage(bar.getName(),true);
         sound(SoundEvents.RAVAGER_ROAR,1.2f-phase*.14f);
         if (phase>1) for(int i=0;i<(firstFight ? 1 : phase);i++) summon.run();
@@ -92,10 +97,10 @@ final class Encounter {
         if (phase<3 && boss.getHealth()<=boss.getMaxHealth()*(3-phase)/3f+.5f) advance(p);
         if (clock<barrier) {
             if (clock%3==0) world.sendParticles(ParticleTypes.ENCHANT,boss.getX(),boss.getY()+1,boss.getZ(),26,1.5,1.2,1.5,.2);
-            bar.setName(Component.literal(NAMES[kind]+" · Evre "+phase+"/3 · §bKalkan"));
+            bar.setName(Component.literal(bossName()+tr(" · Evre "," · Phase ")+phase+tr("/3 · §bKalkan","/3 · §bShield")));
             return;
         }
-        if (clock==barrier) bar.setName(Component.literal(NAMES[kind]+" · Evre "+phase+"/3"));
+        if (clock==barrier) bar.setName(Component.literal(bossName()+tr(" · Evre "," · Phase ")+phase+"/3"));
         if (!firstFight && clock>=summons) {
             for (int i=0;i<phase;i++) summon.run();
             summons=clock+190-phase*22;
@@ -120,7 +125,7 @@ final class Encounter {
             boss.setNoAi(true);
             boss.setDeltaMovement(Vec3.ZERO);
             strike=clock+(firstFight ? 38 : 28)-3*phase;
-            p.displayClientMessage(Component.literal("§c⚠ "+(kind==7 && attack==1 ? "Gelgit halkası" : ATTACKS[attack])+"  §f·  Bölgeden çık!"),true);
+            p.displayClientMessage(Component.literal("§c⚠ "+(kind==7 && attack==1 ? tr("Gelgit halkası","Tidal ring") : tr(ATTACKS[attack],EN_ATTACKS[attack]))+tr("  §f·  Bölgeden çık!","  §f·  Get out of the area!")),true);
             sound(SoundEvents.EVOKER_PREPARE_SUMMON,1+.1f*phase);
         }
         if (strike==0) return;

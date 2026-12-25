@@ -1,6 +1,9 @@
 package dev.survivors.client;
 
+import static dev.survivors.ModLanguage.tr;
+
 import dev.survivors.Net;
+import dev.survivors.ModLanguage;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -29,7 +32,7 @@ public final class CourtyardMenu extends Screen {
     private final long opened=System.nanoTime();
 
     public CourtyardMenu(Screen parent){
-        super(Component.literal("Kiraz Köyü"));
+        super(Component.literal(tr("Kiraz Köyü","Cherry Village")));
         this.parent=parent;
     }
 
@@ -65,9 +68,9 @@ public final class CourtyardMenu extends Screen {
     public static void finished(){returning=true;}
     public static void reset(){seen=launching=false;waiting=0;cleanup=true;}
     public static void tick(Minecraft mc){
-        if(returning || (temporary!=null && mc.screen instanceof DeathScreen)){
+        if(returning || (temporary!=null && !SurvivorsClient.active && mc.screen instanceof DeathScreen)){
             returning=false;
-            if(mc.level!=null)mc.disconnectFromWorld(Component.literal("Tur sona erdi"));
+            if(mc.level!=null)mc.disconnectFromWorld(Component.literal(tr("Tur sona erdi","Run ended")));
             reset();
             mc.setScreen(new CourtyardMenu(new TitleScreen()));
             return;
@@ -93,8 +96,9 @@ public final class CourtyardMenu extends Screen {
         error=null;
         if(index==1){settings=!settings;return;}
         if(index==2 || index==3){error=GraphicsMode.select(index==3);return;}
+        if(index==4 || index==5){error=ModLanguage.select(index==5);return;}
         if(minecraft.level!=null){
-            minecraft.disconnectFromWorld(Component.literal("Tur sona erdi"));
+            minecraft.disconnectFromWorld(Component.literal(tr("Tur sona erdi","Run ended")));
             minecraft.setScreen(this);
         }
         if(temporary!=null || cleanup)release(minecraft);
@@ -111,7 +115,7 @@ public final class CourtyardMenu extends Screen {
             });
         }catch(IOException e){
             reset();
-            error="Köy yüklenemedi. Kayıt klasörünü kontrol et.";
+            error=tr("Köy yüklenemedi. Kayıt klasörünü kontrol et.","Village could not load. Check your saves folder.");
         }
     }
     @Override public void onClose(){
@@ -125,7 +129,8 @@ public final class CourtyardMenu extends Screen {
         if(x<0 || x>=185)return -1;
         if(!settings)return y>=139 && y<172 ? 0:-1;
         if(y>=91 && y<118)return x<90?2:x>=95?3:-1;
-        if(y>=154 && y<181)return 1;
+        if(y>=148 && y<174)return x<90?4:x>=95?5:-1;
+        if(y>=182 && y<207)return 1;
         return -1;
     }
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean twice){
@@ -137,6 +142,7 @@ public final class CourtyardMenu extends Screen {
         switch(e.key()){
             case 257,335 -> activate(settings?1:0);
             case 79 -> activate(1);
+            case 76 -> {if(settings)activate(ModLanguage.english()?4:5);}
             case 263,262 -> {if(settings)activate(e.key()==263?2:3);}
             default -> {return super.keyPressed(e);}
         }
@@ -178,27 +184,32 @@ public final class CourtyardMenu extends Screen {
                 g.fill(knob-1,y-1,knob+2,y+2,0xffffb2ca);
             }
         }
-        if(hover==1 && !settings)g.drawString(font,"Ayarlar",154,49,0xffffffff,true);
+        if(hover==1 && !settings)g.drawString(font,tr("Ayarlar","Settings"),154,49,0xffffffff,true);
         g.pose().pushMatrix();
         g.pose().translate(0,settings?49:75);
-        g.pose().scale(2,2);
-        g.drawString(font,settings?"§lAYARLAR":"§lKİRAZ KÖYÜ",0,0,0xfffff1d9,true);
+        float titleScale=!settings && ModLanguage.english()?1.7f:2f;
+        g.pose().scale(titleScale,titleScale);
+        g.drawString(font,settings?tr("§lAYARLAR","§lSETTINGS"):tr("§lKİRAZ KÖYÜ","§lCHERRY VILLAGE"),0,0,0xfffff1d9,true);
         g.pose().popMatrix();
         if(settings){
-            g.drawString(font,"Grafik",0,77,0xffe1defa,true);
-            button(g,0,91,90,27,"Düşük",!GraphicsMode.high,hover==2);
-            button(g,95,91,90,27,"Yüksek",GraphicsMode.high,hover==3);
-            g.drawString(font,GraphicsMode.high?"Karma · X-Haider":"Gölgelendirici kapalı",0,123,0xffcfbedf,true);
-            button(g,0,154,185,27,"Tamam",false,hover==1);
+            g.drawString(font,tr("Grafik","Graphics"),0,77,0xffe1defa,true);
+            button(g,0,91,90,27,tr("Düşük","Low"),!GraphicsMode.high,hover==2);
+            button(g,95,91,90,27,tr("Yüksek","High"),GraphicsMode.high,hover==3);
+            g.drawString(font,GraphicsMode.high?"Karma · X-Haider":tr("Gölgelendirici kapalı","Shaders off"),0,123,0xffcfbedf,true);
+            g.drawString(font,"Dil / Language",0,136,0xffe1defa,true);
+            g.drawString(font,"[L]",170,136,0xffcfbedf,true);
+            button(g,0,148,90,26,"Türkçe",!ModLanguage.english(),hover==4);
+            button(g,95,148,90,26,"English",ModLanguage.english(),hover==5);
+            button(g,0,182,185,25,tr("Tamam","Done"),false,hover==1);
         }else{
-            g.drawString(font,"Tek oyuncu  ·  Hayatta kal",0,105,0xffd8cfe8,true);
-            button(g,0,139,185,33,"§lOYNA   ›",true,hover==0);
-            g.drawString(font,"Enter  Oyna       O  Ayarlar",0,186,0xffc1bbd5,true);
+            g.drawString(font,tr("Tek oyuncu  ·  Hayatta kal","Single-player  ·  Survival"),0,105,0xffd8cfe8,true);
+            button(g,0,139,185,33,tr("§lOYNA   ›","§lPLAY   ›"),true,hover==0);
+            g.drawString(font,tr("Enter  Oyna       O  Ayarlar","Enter  Play       O  Settings"),0,186,0xffc1bbd5,true);
         }
         if(error!=null)g.drawWordWrap(font,Component.literal(error),0,214,186,0xffff9898);
-        else g.drawString(font,"Her oyun temiz bir köyde başlar.",0,225,0xffbbb2cc,true);
+        else g.drawString(font,tr("Her oyun temiz bir köyde başlar.","Every run starts in a fresh village."),0,225,0xffbbb2cc,true);
         int edge=(int)(width/scale())-38;
-        String[] lines={"Sol tık    Kılıç","Sağ tık   Yayı ger ve bırak","Q   Gürz       C   Takla","B   Ok türü     V   Kamera","Y   Bekleyen ödül"};
+        String[] lines={tr("Sol tık    Kılıç","Left click    Sword"),tr("Sağ tık   Yayı ger ve bırak","Right click   Draw & release"),tr("Q   Gürz       C   Takla","Q   Mace       C   Roll"),tr("B   Ok türü     V   Kamera","B   Arrow type   V   Camera"),tr("Y   Bekleyen ödül","Y   Claim reward")};
         g.fill(edge-159,144,edge+3,226,0xda0e0c1e);
         g.fill(edge-159,139,edge-157,226,0xffffb3c9);
         for(int i=0;i<lines.length;i++)g.drawString(font,lines[i],edge-149,153+i*14,0xfffff0da,true);

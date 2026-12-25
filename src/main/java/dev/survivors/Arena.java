@@ -1,5 +1,7 @@
 package dev.survivors;
 
+import static dev.survivors.ModLanguage.tr;
+
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.*;
 import net.minecraft.world.entity.*;
@@ -29,21 +31,24 @@ public final class Arena {
 
     static void rejectExtraPlayer(ServerPlayer p){
         if (world!=null && p!=owner)
-            p.connection.disconnect(Component.literal("Kiraz Köyü tek oyunculudur."));
+            p.connection.disconnect(Component.literal(tr("Kiraz Köyü tek oyunculudur.","Cherry Village is single-player only.")));
     }
 
     private static void clean(){
         if (world==null) return;
+        // discard() mutates the level's live entity index. Finish iterating first.
+        List<Entity> pendingRemoval = new ArrayList<>();
         for(Entity e:world.getAllEntities())
             if(e instanceof Mob || e instanceof ExperienceOrb || e instanceof net.minecraft.world.entity.item.ItemEntity
-                    || e instanceof net.minecraft.world.entity.projectile.Projectile) e.discard();
+                    || e instanceof net.minecraft.world.entity.projectile.Projectile) pendingRemoval.add(e);
+        for (Entity e : pendingRemoval) if (!e.isRemoved()) e.discard();
     }
 
     static void close(ServerPlayer disconnected){
         if(world==null) return;
         Game game=games.remove(owner.getUUID());
-        if(game!=null) game.stop(owner,owner!=disconnected);
         clean();
+        if(game!=null) game.stop(owner,owner!=disconnected);
         reset();
     }
     static void reset(){world=null;owner=null;}

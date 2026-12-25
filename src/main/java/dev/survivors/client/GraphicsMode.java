@@ -1,5 +1,7 @@
 package dev.survivors.client;
 
+import static dev.survivors.ModLanguage.tr;
+
 import net.fabricmc.loader.api.FabricLoader;
 import java.nio.file.*;
 import java.util.*;
@@ -14,14 +16,14 @@ final class GraphicsMode {
         catch(IOException ignored){return false;}
     }
     static String select(boolean value){
-        if(value && !iris())return "Yüksek için Iris + Sodium gerekli.";
-        if(value && karma()==null)return "Karma ZIP dosyasını shaderpacks içine koy.";
+        if(value && !iris())return tr("Yüksek için Iris + Sodium gerekli.","High requires Iris and Sodium.");
+        if(value && karma()==null)return tr("Karma ZIP dosyasını shaderpacks içine koy.","Put the Karma ZIP in shaderpacks.");
         try {
             Files.createDirectories(PREF.getParent());
             Files.writeString(PREF,value?"high":"low");
             high=value;
             return null;
-        } catch(IOException e){return "Grafik ayarı kaydedilemedi.";}
+        } catch(IOException e){return tr("Grafik ayarı kaydedilemedi.","Could not save graphics settings.");}
     }
     private static boolean iris(){return FabricLoader.getInstance().isModLoaded("iris");}
     private static String karma(){
@@ -34,10 +36,10 @@ final class GraphicsMode {
     }
     // Scope the shader to this run. Iris.reload restores the user's saved settings.
     static String apply(){
-        if(!iris())return high?"Iris bulunamadı. Düşük ayarı seç.":null;
+        if(!iris())return high?tr("Iris bulunamadı. Düşük ayarı seç.","Iris not found. Select Low."):null;
         try {
             String pack=karma();
-            if(high && pack==null)return "Karma bulunamadı. Düşük ayarı seç.";
+            if(high && pack==null)return tr("Karma bulunamadı. Düşük ayarı seç.","Karma not found. Select Low.");
             Class<?> iris=Class.forName("net.irisshaders.iris.Iris");
             Object cfg=iris.getMethod("getIrisConfig").invoke(null);
             if(!high && !(boolean)cfg.getClass().getMethod("areShadersEnabled").invoke(cfg))return null;
@@ -47,12 +49,12 @@ final class GraphicsMode {
             iris.getMethod("loadShaderpack").invoke(null);
             if(high && ((Optional<?>)iris.getMethod("getCurrentPack").invoke(null)).isEmpty()){
                 restore();
-                return "Karma açılamadı. Iris ayarlarını kontrol et.";
+                return tr("Karma açılamadı. Iris ayarlarını kontrol et.","Cannot load Karma. Check Iris settings.");
             }
             return null;
         } catch(ReflectiveOperationException | RuntimeException | LinkageError e) {
             restore();
-            return "Iris grafik ayarı uygulanamadı.";
+            return tr("Iris grafik ayarı uygulanamadı.","Could not apply Iris settings.");
         }
     }
     static void restore(){

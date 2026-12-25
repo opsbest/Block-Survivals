@@ -11,7 +11,7 @@
   <img alt="Fabric Loader 0.18.0 ve üzeri" src="https://img.shields.io/badge/Fabric-0.18.0%2B-BE986B?style=flat-square">
   <img alt="Java 21" src="https://img.shields.io/badge/Java-21-E0783A?style=flat-square">
   <br>
-  <img alt="Sürüm 0.8.0-beta.2" src="https://img.shields.io/badge/S%C3%BCr%C3%BCm-0.8.0--beta.2-7865BC?style=flat-square">
+  <img alt="Sürüm 0.8.0-beta.4" src="https://img.shields.io/badge/S%C3%BCr%C3%BCm-0.8.0--beta.4-7865BC?style=flat-square">
   <a href="https://github.com/opsbest/Block-Survivals/stargazers"><img alt="GitHub yıldızları" src="https://img.shields.io/github/stars/opsbest/Block-Survivals?style=flat-square&amp;label=Stars&amp;color=F4CA55"></a>
 </p>
 
@@ -28,8 +28,6 @@
 > **Her tur sıfırdan başlar**
 >
 > Kiraz Köyü tek oyunculudur. Her oyun için geçici bir dünya açılır. Öldüğünde ana menüye dönersin. Eşyaların, kartların, XP’n ve köyde yaptığın değişiklikler sonraki tura taşınmaz.
->
-> **Beta 2 için bilinen hata** — Tur sonunda arena temizlenirken oyun bazen kapanabilir.
 
 ## Kurulum
 
@@ -37,7 +35,7 @@
 > Minecraft **Java Edition 1.21.11**, **Java 21**, [Fabric Loader](https://fabricmc.net/use/installer/) **0.18.0 veya üzeri** ve [Fabric API](https://modrinth.com/mod/fabric-api) gerekir. Köy haritası JAR dosyasına dahildir.
 
 1. Minecraft 1.21.11 için Fabric profilini oluştur.
-2. Profilin `mods` klasörüne uyumlu Fabric API dosyasını ve `survivors-0.8.0-beta.2.jar` dosyasını koy. Eski bir Block Survivors sürümü varsa kaldır.
+2. Profilin `mods` klasörüne uyumlu Fabric API dosyasını ve `survivors-0.8.0-beta.4.jar` dosyasını koy. Eski bir Block Survivors sürümü varsa kaldır.
 3. Oyunu Fabric profiliyle aç. Ana menüden **Kiraz Köyü → Oyna** seç.
 
 ## Köyü savun
@@ -65,9 +63,9 @@ Kiraz ağaçlarının arasındaki patikalarda düşmanları peşine tak, taklayl
 | <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> | Geliştirme kartı seç. |
 | <kbd>R</kbd> · <kbd>X</kbd> · <kbd>Y</kbd> | Kartları yenile · Seçimi atla · Bekleyen ödülü aç. |
 
-## Grafikler
+## Dil ve grafikler
 
-Kiraz Köyü menüsünde ayar simgesine tıkla veya <kbd>O</kbd> tuşuna bas.
+Kiraz Köyü menüsünde ayar simgesine tıkla veya <kbd>O</kbd> tuşuna bas. **Dil / Language** bölümünden Türkçe veya English seç. Bu seçim yalnızca modun dilini değiştirir ve sonraki oyunlar için kaydedilir.
 
 | Ayar | Gereksinimler |
 | --- | --- |

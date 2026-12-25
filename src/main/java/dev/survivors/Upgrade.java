@@ -147,7 +147,24 @@ public enum Upgrade {
         };
     }
 
+    public String description() { return ModLanguage.card(name()+".text",text); }
+    public String stat(int row) { return ModLanguage.card(stats[row],stats[row]); }
     public String name(int level) {
+        if (ModLanguage.english()) {
+            if (this==SWORD) return switch(level) {
+                case 2 -> "Stone Sword";
+                case 3 -> "Iron Sword";
+                case 4 -> "Diamond Sword";
+                case 5 -> "Netherite Sword";
+                default -> "Wooden Sword";
+            };
+            String base=ModLanguage.card(name(),title);
+            if (!gear()) return base;
+            String material=switch(level) {
+                case 1 -> "Leather"; case 2 -> "Iron"; case 3 -> "Diamond"; default -> "Netherite";
+            };
+            return material+" "+base;
+        }
         if (gear()) {
             String material = switch(level) { case 1 -> "Deri"; case 2 -> "Demir"; case 3 -> "Elmas"; default -> "Netherit"; };
             return material+" "+title.substring(title.indexOf(' ')+1);
@@ -191,7 +208,12 @@ public enum Upgrade {
         return Math.min(4, base + n/2);
     }
 
-    public String value(int row, int n) {
+    public String value(int row,int n) {
+        String value=rawValue(row,n);
+        if (!ModLanguage.english()) return value;
+        return value.startsWith("%") ? value.substring(1)+"%" : value.replace(',','.');
+    }
+    private String rawValue(int row, int n) {
         if (n == 0 && ordinal() <= FROST.ordinal()) return "0";
         return switch (this) {
             case RING -> ""+6*n;
